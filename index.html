@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Compass</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef2ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +59,12 @@ var sh=Math.max(screen.height,screen.width);
 if(standalone&&sab===0&&sh>=812)sab=34;
 // ホーム画面のアプリのときは、Compassの枠の高さを、画面の高さそのままに決める(下が足りなくなるのを防ぐ)
 function fit(){ if(standalone){ var H=Math.max(screen.height,window.innerHeight)+'px'; f.style.position='absolute'; f.style.top='0'; f.style.left='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.right='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; document.body.style.position='relative'; } }
-fit(); window.addEventListener('resize',fit); window.addEventListener('orientationchange',function(){setTimeout(fit,300)});
+fit(); window.addEventListener('resize',fit);
+// 入力のあと、キーボードが閉じても画面が上にずれたまま残ることがある（iPhone）。閉じたら、元の位置に戻す
+function back(){ if(window.scrollX||window.scrollY){ window.scrollTo(0,0); } }
+function kbClosed(){ var vv=window.visualViewport; return !vv||vv.height>window.innerHeight*0.85; }
+if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(kbClosed())setTimeout(back,60); }); }
+window.addEventListener('scroll',function(){ if(kbClosed())back(); }); window.addEventListener('orientationchange',function(){setTimeout(fit,300)});
 f.src=APP_URL+'?sat='+sat+'&sab='+sab;
 document.getElementById('direct').href=APP_URL;
 var loaded=false;
