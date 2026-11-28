@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0f1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Compass">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png">
@@ -55,7 +55,7 @@ var sat=Math.round(document.getElementById('probe').offsetHeight||0), sab=Math.r
 // 測れなかったとき(0のまま)でも、ホーム画面のアプリとして開いていて、切れ込みのある機種なら、画面の高さから推測する
 var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
 var sh=Math.max(screen.height,screen.width);
-if(standalone&&sat===0){ if(sh>=852)sat=59; else if(sh>=812)sat=47; }
+// 時刻の部分は、iPhone がふつうに（透けずに）出す。中身はその下から始まるので、上の切れ込みは足さない
 if(standalone&&sab===0&&sh>=812)sab=34;
 // ホーム画面のアプリのときは、Compassの枠の高さを、画面の高さそのままに決める(下が足りなくなるのを防ぐ)
 function fit(){ if(standalone){ var H=Math.max(screen.height,window.innerHeight)+'px'; f.style.position='absolute'; f.style.top='0'; f.style.left='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.right='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; document.body.style.position='relative'; } }
