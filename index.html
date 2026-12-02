@@ -57,8 +57,9 @@ var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.
 var sh=Math.max(screen.height,screen.width);
 // 時刻の部分は、iPhone がふつうに（透けずに）出す。中身はその下から始まるので、上の切れ込みは足さない
 if(standalone&&sab===0&&sh>=812)sab=34;
-// ホーム画面のアプリのときは、Compassの枠の高さを、画面の高さそのままに決める(下が足りなくなるのを防ぐ)
-function fit(){ if(standalone){ var H=Math.max(screen.height,window.innerHeight)+'px'; f.style.position='absolute'; f.style.top='0'; f.style.left='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.right='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; document.body.style.position='relative'; } }
+// ホーム画面のアプリのときは、Compassの枠の高さを、見えている高さに合わせる。
+// 時刻の部分は透けない帯なので、画面全体の高さ(screen.height)にすると、帯の分だけ下が切れる
+function fit(){ if(standalone){ var H=Math.max(window.innerHeight,document.documentElement.clientHeight)+'px'; f.style.position='absolute'; f.style.top='0'; f.style.left='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.right='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; document.body.style.position='relative'; } }
 fit(); window.addEventListener('resize',fit);
 // 入力のあと、キーボードが閉じても画面が上にずれたまま残ることがある（iPhone）。閉じたら、元の位置に戻す
 function back(){ if(window.scrollX||window.scrollY){ window.scrollTo(0,0); } }
