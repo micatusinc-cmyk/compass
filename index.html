@@ -59,12 +59,17 @@ var sh=Math.max(screen.height,screen.width);
 if(standalone&&sab===0&&sh>=812)sab=34;
 // ホーム画面のアプリのときは、Compassの枠の高さを、見えている高さに合わせる。
 // 時刻の部分は透けない帯なので、画面全体の高さ(screen.height)にすると、帯の分だけ下が切れる
-function fit(){ if(standalone){ var H=Math.max(window.innerHeight,document.documentElement.clientHeight)+'px'; f.style.position='absolute'; f.style.top='0'; f.style.left='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.right='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; document.body.style.position='relative'; } }
-fit(); window.addEventListener('resize',fit);
+function vh(){   // いま実際に見えている高さ。起動の直後は innerHeight が大きすぎることがあるので、visualViewport の小さいほうを使う
+  var h=window.innerHeight, vv=window.visualViewport;
+  if(vv&&vv.height>0&&vv.height<h&&vv.height>h*0.85)h=vv.height;   // キーボードが出ているとき(15%以上縮む)は、そのまま
+  return Math.round(h);
+}
+function fit(){ if(standalone){ var H=vh()+'px'; f.style.position='fixed'; f.style.top='0'; f.style.left='0'; f.style.right='0'; f.style.width='100%'; f.style.bottom='auto'; f.style.height=H; f.style.minHeight='0'; document.documentElement.style.height=H; document.body.style.height=H; } }
+fit(); window.addEventListener('resize',fit); window.addEventListener('pageshow',fit); [150,500,1200,2500].forEach(function(t){setTimeout(fit,t)});   // 起動の直後は高さが定まらないことがあるので、何度か測りなおす
 // 入力のあと、キーボードが閉じても画面が上にずれたまま残ることがある（iPhone）。閉じたら、元の位置に戻す
 function back(){ if(window.scrollX||window.scrollY){ window.scrollTo(0,0); } }
 function kbClosed(){ var vv=window.visualViewport; return !vv||vv.height>window.innerHeight*0.85; }
-if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(kbClosed())setTimeout(back,60); }); }
+if(window.visualViewport){ window.visualViewport.addEventListener('resize',function(){ if(kbClosed()){ fit(); setTimeout(back,60); } }); }
 window.addEventListener('scroll',function(){ if(kbClosed())back(); }); window.addEventListener('orientationchange',function(){setTimeout(fit,300)});
 f.src=APP_URL+'?sat='+sat+'&sab='+sab;
 document.getElementById('direct').href=APP_URL;
